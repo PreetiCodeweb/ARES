@@ -2,12 +2,19 @@
 
 ARES is an adaptive mission decision-support system for Mars EVAs. It combines terrain-aware navigation, hazard analysis, astronaut resource monitoring and dynamic rerouting to help astronauts make safer movement decisions in unpredictable Martian environments.
 
-https://ares-frontend-nx96.onrender.com/ 
+## Live
 
-APIS - https://ares-backend-vso9.onrender.com/docs
+| | URL |
+| --- | --- |
+| **Website** | https://ares-frontend-nx96.onrender.com |
+| **API docs** | https://ares-backend-vso9.onrender.com/docs |
+| **API health** | https://ares-backend-vso9.onrender.com/health |
+| **Repo** | https://github.com/PreetiCodeweb/ARES |
+
+Hosted on **Render**. Missions, hazards, and telemetry persist on **Neon Postgres**.
 
 ```
-Frontend → REST API → Mission Decision Engine → SQLite
+Frontend (Render) → REST API (Render) → Mission Decision Engine → Neon Postgres
 ```
 
 The Vite + Preact shell keeps the Cesium Mars Atlas, A* solver, movement engine and PLSS tick. FastAPI scores the live route and returns explainable **GO / CAUTION / NO-GO**.
@@ -44,7 +51,7 @@ Planning data is modelled and simulated for design review. Not for flight.
                 │  Telemetry / Hazard │
                 └──────────┬──────────┘
                            ▼
-                         SQLite
+                    Neon Postgres
 ```
 
 Docs: [docs/README.md](docs/README.md) · [3-minute demo](docs/07-demo.md) · [NASA data fusion](docs/08-nasa-data.md)
@@ -84,7 +91,7 @@ Vite proxies `/api` and `/health` to the backend in development. If the engine i
 Frontend:
 
 ```
-VITE_API_URL=https://YOUR-BACKEND.onrender.com
+VITE_API_URL=https://ares-backend-vso9.onrender.com
 ```
 
 Leave unset for local Vite (relative `/api` via proxy).
@@ -94,12 +101,18 @@ Backend:
 ```
 ENVIRONMENT=production
 DATABASE_URL=postgresql://USER:PASSWORD@HOST-pooler.REGION.aws.neon.tech/ares?sslmode=require
-CORS_ORIGINS=https://YOUR-FRONTEND.onrender.com
+CORS_ORIGINS=https://ares-frontend-nx96.onrender.com
 ```
 
 Local default is still SQLite (`sqlite:///./ares.db`). Production uses **Neon Postgres** (pooled URI). Tables are created on API boot.
 
 ## Deploy (Render + Neon)
+
+| Resource | Host | Live URL |
+| --- | --- | --- |
+| Static frontend | Render (`ares-frontend`) | https://ares-frontend-nx96.onrender.com |
+| FastAPI backend | Render (`ares-backend`) | https://ares-backend-vso9.onrender.com |
+| Postgres | Neon (`ARES` · `aws-us-west-2`) | pooled `DATABASE_URL` on the backend service |
 
 Blueprint: [`render.yaml`](render.yaml)
 
@@ -108,12 +121,7 @@ Blueprint: [`render.yaml`](render.yaml)
 | Frontend | Static site | `npm ci && npm run build` | `dist` |
 | Backend | Python web | `pip install -r requirements.txt` | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 
-1. Create a Neon project (Ohio/Oregon region). Copy the **pooled** connection string.
-2. On Render, apply the Blueprint from this repo (`render.yaml`).
-3. Set `DATABASE_URL` on **ares-backend** to the Neon pooled URI (`sync: false` in the Blueprint).
-4. `VITE_API_URL` and `CORS_ORIGINS` are wired between the two Render services.
-
-Backend root directory: `backend`.
+Backend root directory: `backend`. `VITE_API_URL` on the static site is `https://ares-backend-vso9.onrender.com`. `DATABASE_URL` on the API is the Neon pooled URI.
 
 ## Tests
 
