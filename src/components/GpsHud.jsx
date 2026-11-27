@@ -22,7 +22,7 @@ export function GpsHud() {
           <span className="gps-chevron" style={{ transform: `rotate(${turn}deg)` }}>↑</span>
           <div>
             <div className="gps-next">{inst.text || 'Hold heading'}</div>
-            <div className="gps-sub">{dest} · {(n.remainingKm || 0).toFixed(2)} km · {n.etaMin} min</div>
+            <div className="gps-sub">{n.following ? 'Active EVA' : 'Navigate armed'} · {dest} · {(n.remainingKm || 0).toFixed(2)} km · {n.etaMin} min</div>
           </div>
         </div>
         <div className="gps-meters">

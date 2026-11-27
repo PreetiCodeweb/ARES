@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "cesium": "^1.147.0",
-    "preact": "^10.26.0"
+    "preact": "^10.26.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.0",

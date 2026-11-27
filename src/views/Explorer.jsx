@@ -13,6 +13,8 @@ import { RouteTimeline } from '../components/RouteTimeline.jsx';
 import { PlacesPanel } from '../components/PlacesPanel.jsx';
 import { TerrainAhead } from '../components/TerrainAhead.jsx';
 import { HazardLog, Tracker, Verdict } from '../components/Panels.jsx';
+import { EvaTicker } from '../components/EvaTicker.jsx';
+import { HazardBoard } from '../components/HazardBoard.jsx';
 
 const MODES = [
   { id: 'safe', label: 'Safest', icon: 'shield', hint: 'Low slope, avoid hazards, keep return margin' },
@@ -71,10 +73,12 @@ export default function Explorer() {
           {Object.entries(HAZARD_KINDS).map(([k, h]) => <MenuItem key={k} hint={h.hint} onClick={() => m.reportHazard(k, tel.progress)}>{h.label}</MenuItem>)}
         </Menu>
       </PageHead>
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px] xl:items-start">
-        <div className="h-[42dvh] min-h-[220px] max-h-[70dvh] sm:h-[52vh] sm:min-h-[340px] xl:sticky xl:top-20 xl:h-[calc(100dvh-6.5rem)] xl:max-h-none xl:min-h-[480px]"><MapCard /></div>
+      <EvaTicker />
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
+        <div className="h-[46dvh] min-h-[240px] max-h-[70dvh] sm:h-[56vh] sm:min-h-[360px] xl:sticky xl:top-20 xl:h-[calc(100dvh-6.5rem)] xl:max-h-none xl:min-h-[480px]"><MapCard /></div>
         <div className="flex flex-col gap-4">
           <NavigationHUD />
+          <HazardBoard />
           <RouteComparison />
           <EvaDashboard />
           <RouteTimeline />

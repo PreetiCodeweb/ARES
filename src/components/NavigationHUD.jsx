@@ -30,10 +30,10 @@ export function NavigationHUD() {
     <section className="card p-4 flex flex-col gap-3" aria-label="ARES navigation">
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="label">ARES navigation</div>
-          <div className="font-semibold text-[15px] mt-0.5">You</div>
+          <div className="label">Active navigation</div>
+          <div className="font-semibold text-[15px] mt-0.5">{n.following ? 'On the line' : n.controlMode === 'walk' ? 'Walking free' : destName === 'None' ? 'You are the origin' : `Toward ${destName}`}</div>
         </div>
-        <span className="tag tag-info">{n.headingText}</span>
+        <span className={`tag ${n.following ? 'tag-go live' : 'tag-info'}`}>{n.headingText}</span>
       </div>
       <div className="well p-3">
         <div className="num text-[15px] font-semibold">{a.latStr}, {a.lonStr}</div>
