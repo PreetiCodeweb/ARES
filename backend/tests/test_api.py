@@ -3,7 +3,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from app.core.database import Base, get_db
+from app.core.database import Base, get_db, sqlalchemy_url
 from app.main import app
 from app.models import Hazard, Mission, RouteAnalysis, TelemetrySample  # noqa: F401
 
@@ -37,6 +37,13 @@ def make_mission():
     })
     assert res.status_code == 200, res.text
     return res.json()
+
+
+def test_sqlalchemy_url_neon():
+    neon = "postgresql://u:p@ep-x-pooler.us-west-2.aws.neon.tech/ares?sslmode=require"
+    assert sqlalchemy_url(neon).startswith("postgresql+psycopg://")
+    assert sqlalchemy_url("postgres://u:p@localhost/ares").startswith("postgresql+psycopg://")
+    assert sqlalchemy_url("sqlite:///./ares.db").startswith("sqlite://")
 
 
 def test_health():

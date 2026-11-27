@@ -93,18 +93,27 @@ Backend:
 
 ```
 ENVIRONMENT=production
-DATABASE_URL=sqlite:///./ares.db
+DATABASE_URL=postgresql://USER:PASSWORD@HOST-pooler.REGION.aws.neon.tech/ares?sslmode=require
 CORS_ORIGINS=https://YOUR-FRONTEND.onrender.com
 ```
 
-## Deploy (Render)
+Local default is still SQLite (`sqlite:///./ares.db`). Production uses **Neon Postgres** (pooled URI). Tables are created on API boot.
+
+## Deploy (Render + Neon)
+
+Blueprint: [`render.yaml`](render.yaml)
 
 | Service | Type | Build | Start / publish |
 | --- | --- | --- | --- |
-| Frontend | Static site | `npm install && npm run build` | `dist` |
-| Backend | Web service | `pip install -r requirements.txt` | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Frontend | Static site | `npm ci && npm run build` | `dist` |
+| Backend | Python web | `pip install -r requirements.txt` | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
 
-Backend root directory: `backend`. Set `VITE_API_URL` on the static site to the backend origin.
+1. Create a Neon project (Ohio/Oregon region). Copy the **pooled** connection string.
+2. On Render, apply the Blueprint from this repo (`render.yaml`).
+3. Set `DATABASE_URL` on **ares-backend** to the Neon pooled URI (`sync: false` in the Blueprint).
+4. `VITE_API_URL` and `CORS_ORIGINS` are wired between the two Render services.
+
+Backend root directory: `backend`.
 
 ## Tests
 

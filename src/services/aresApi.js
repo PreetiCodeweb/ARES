@@ -1,4 +1,5 @@
-const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const rawApi = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const API_URL = rawApi && !/^https?:\/\//i.test(rawApi) ? `https://${rawApi}` : rawApi;
 
 async function request(path, { method = 'GET', body } = {}) {
   const ctrl = new AbortController();

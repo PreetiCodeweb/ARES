@@ -1,14 +1,39 @@
+# ARES on Render. Postgres is Neon — set DATABASE_URL on ares-backend
+# to the pooled Neon URI (Dashboard → Environment, or first Blueprint apply).
 services:
   - type: web
     name: ares-backend
     runtime: python
+    plan: free
+    region: oregon
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
     envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
       - key: ENVIRONMENT
         value: production
       - key: DATABASE_URL
-        value: sqlite:///./ares.db
-      - key: CORS_ORIGINS
         sync: false
+      - key: CORS_ORIGINS
+        fromService:
+          name: ares-frontend
+          type: web
+          property: host
+
+  - type: web
+    name: ares-frontend
+    runtime: static
+    plan: free
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "22.12.0"
+      - key: VITE_API_URL
+        fromService:
+          name: ares-backend
+          type: web
+          property: host

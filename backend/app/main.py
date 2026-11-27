@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import api_router
 from app.core.config import get_settings
-from app.core.database import Base, engine
+from app.core.database import DATABASE_URL, Base, engine
 from app.models import Hazard, Mission, RouteAnalysis, TelemetrySample  # noqa: F401
 
 settings = get_settings()
@@ -43,4 +43,5 @@ app.include_router(api_router, prefix="/api")
 
 @app.get("/health")
 def health():
-    return {"status": "online", "service": "ARES Mission Backend"}
+    kind = "postgres" if "postgresql" in DATABASE_URL else "sqlite"
+    return {"status": "online", "service": "ARES Mission Backend", "database": kind}
